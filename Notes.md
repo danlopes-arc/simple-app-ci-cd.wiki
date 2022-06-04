@@ -29,3 +29,13 @@ This way we assure no extra properties are inserted in the DTO.
   "role": "admin"
 }
 ```
+
+# Static Files
+Import the following module in `AppModule`
+
+```typescript
+ServeStaticModule.forRoot({
+  rootPath: join(__dirname, 'public'),
+  exclude: ['/api/*'],
+}),
+```
