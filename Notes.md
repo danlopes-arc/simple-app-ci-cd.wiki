@@ -39,3 +39,25 @@ ServeStaticModule.forRoot({
   exclude: ['/api/*'],
 }),
 ```
+
+# Prefix modules with `/api/`
+
+```typescript
+
+RouterModule.register([
+  {
+    path: 'api',
+    module: AppModule,
+    children: [
+      {
+        path: '/',
+        module: UserModule,
+      },
+      {
+        path: '/',
+        module: AuthModule,
+      },
+    ],
+  },
+]),
+```
