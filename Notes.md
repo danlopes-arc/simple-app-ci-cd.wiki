@@ -96,3 +96,30 @@ it('should be decorated with UsePipes that uses ParsingPipe', () => {
 });
 
 ```
+
+# Integration Test
+```typescript
+
+describe('UserController', () => {
+  let app: INestApplication;
+
+  beforeEach(async () => {
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [UserModule, DatabaseValidationModule],
+      // controllers: [UserController],
+    })
+      .useMocker(createMock)
+      .compile();
+
+    app = moduleFixture.createNestApplication();
+
+    useContainer(app.select(UserModule), { fallbackOnErrors: true });
+
+    await app.init();
+  });
+
+  it('should return validation errors', () => {
+    return request(app.getHttpServer()).post('/users').expect(400).expect(expectedPayload);
+  });
+});
+```
