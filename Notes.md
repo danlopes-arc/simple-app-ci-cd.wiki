@@ -61,3 +61,38 @@ RouterModule.register([
   },
 ]),
 ```
+
+# Test if decorator is being applied
+Ex: `@UsePipes(ParsingPipe)`
+```typescript
+jest.mock('@nestjs/common', () => {
+  const actual = jest.requireActual('@nestjs/common');
+  return {
+    ...actual,
+    UsePipes: jest.fn((...args0: unknown[]) => {
+      return jest.fn((...args1: unknown[]) => {
+        actual.UsePipes(...args0)(...args1);
+      });
+    }),
+  };
+});
+
+const UsePipesMock = jest.mocked(UsePipes);
+
+it('should be decorated with UsePipes that uses ParsingPipe', () => {
+  const isDecoratingCreateFunction = (
+    decorator: jest.MockResult<ClassDecorator & MethodDecorator>
+  ) => {
+    return decorator.value.mock.calls[0][2].value === controller.create;
+  };
+
+  const callIndex = UsePipesMock.mock.results.findIndex(isDecoratingCreateFunction);
+
+  expect(callIndex).toBeGreaterThanOrEqual(0);
+
+  const argument = UsePipesMock.mock.calls[callIndex][0];
+
+  expect(argument).toBe(ParsingPipe);
+});
+
+```
